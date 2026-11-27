@@ -1,5 +1,29 @@
-﻿Syslog Server และ Syslog Agent  รุ่น 1.2.0  by BUGpairoj
+﻿Syslog Server และ Syslog Agent  รุ่น 1.4.0  by BUGpairoj
 =========================================================
+
+ใหม่ในรุ่น 1.4.0
+  - เครื่อง Mac (macOS 10.15 ขึ้นไป, Intel และ Apple silicon) ส่ง log มาที่ Syslog Server ได้แล้ว
+    ด้วยสคริปต์ syslog-forward-mac.sh (ดูข้อ 3ก) ใช้คำสั่ง log stream ของ macOS เอง ไม่ต้องติดตั้งอะไรเพิ่ม
+  - หน้า "แหล่ง log" และหน้าต่างวิธีส่ง log มีแท็บ Mac พร้อมคำสั่ง
+  - หมายเหตุ: ตัว Syslog Server (เครื่องกลาง) ยังเป็น Windows หรือ Linux; ไม่มีรุ่นสำหรับติดตั้งบน Mac
+
+
+ใหม่ในรุ่น 1.3.0
+  - รองรับ Windows Server 2012, 2012 R2, 2016, 2019, 2022, 2025 และ Windows 8.1 / 10 / 11 (64 บิต)
+      * เครื่อง server ที่ไม่มีการ์ดจอ / เปิดผ่าน Remote Desktop / VM (Hyper-V): หน้าต่างโปรแกรมจะ
+        เปลี่ยนไปวาดด้วย Direct3D แบบซอฟต์แวร์ (WARP) ให้เองเมื่อ OpenGL ใช้ไม่ได้ (Server 2016 ขึ้นไป)
+      * Server 2012 / 2012 R2 ที่ไม่มีไดรเวอร์การ์ดจอ: หน้าต่างอาจเปิดไม่ได้ (จะมีข้อความบอก)
+        แต่ Windows service ยังรับและเก็บ log ได้ตามปกติ  ติดตั้ง VMware Tools / ไดรเวอร์การ์ดจอแล้วเปิดได้
+      * บีบอัด log เก่าเป็น .zip ด้วยตัวโปรแกรมเอง (Server 2012 ไม่มี PowerShell 5 ก็ใช้ได้)
+      * Windows Server Core (ไม่มีหน้าจอ): ใช้ service ได้ ตั้งค่าที่ C:\ProgramData\SyslogServer\settings.json
+  - Syslog Server สำหรับ Linux (64 บิต) ทำงานเป็น systemd service ไม่ต้องมีหน้าจอ
+      ไฟล์ SyslogServer-1.3.0-linux-x86_64.tar.gz ใช้ได้กับ Ubuntu, Debian, RHEL, Rocky, Alma,
+      CentOS Stream, Fedora, SUSE, Oracle Linux, Amazon Linux (โปรแกรมไฟล์เดียว ไม่ต้องลงอะไรเพิ่ม)
+      ความสามารถเหมือนรุ่น Windows: รับ Syslog UDP/TCP, SNMP trap, กฎ/การแจ้งเตือน, อีเมล (ผ่าน curl),
+      ส่งต่อ, เก็บไฟล์รายวัน, ประทับ SHA-256, บีบอัด .zip, ห้ามลบก่อน 90 วัน, ตรวจนาฬิกา, Audit
+      ยกเว้น "บันทึกลงฐานข้อมูล" (ODBC) ซึ่งมีเฉพาะรุ่น Windows  (วิธีติดตั้งดูข้อ 1ก)
+  - เครื่อง client Linux ยังใช้ syslog-forward.sh (rsyslog) เหมือนเดิม; Syslog Agent เป็นของ Windows
+
 
 ใหม่ในรุ่น 1.2.0
   - หน้าตาใหม่ทั้งหมด: เมนูด้านซ้าย ภาพรวม / Log สด / ค้นหา & ส่งออก / แหล่ง log / การแจ้งเตือน /
@@ -33,14 +57,17 @@
   หน้า "แหล่ง log" ในโปรแกรมมีรายการเต็มและวิธีตั้งค่าแต่ละแบบ
 
 ในชุดนี้มี
-  SyslogServer-1.2.0.msi        ตัวติดตั้งเครื่องกลาง (รับและเก็บ log) เป็น Windows service
-  SyslogAgent-1.2.0.msi         ตัวติดตั้งเครื่อง client Windows (ส่ง Windows Event Log) เป็น Windows service
-  syslog-forward.sh             สคริปต์สำหรับเครื่อง Linux (ใช้ rsyslog ที่มีในเครื่อง)
+  SyslogServer-1.4.0.msi        ตัวติดตั้งเครื่องกลาง (รับและเก็บ log) เป็น Windows service
+  SyslogAgent-1.4.0.msi         ตัวติดตั้งเครื่อง client Windows (ส่ง Windows Event Log) เป็น Windows service
+  SyslogServer-1.4.0-linux-x86_64.tar.gz   Syslog Server สำหรับเครื่องกลางที่เป็น Linux (ข้อ 1ก)
+  syslog-forward.sh             สคริปต์สำหรับเครื่อง client Linux (ใช้ rsyslog ที่มีในเครื่อง)
+  syslog-forward-mac.sh         สคริปต์สำหรับเครื่อง Mac (ข้อ 3ก)
   SyslogServer-CodeSigning.cer  ใบรับรองที่ใช้เซ็นไฟล์ทั้งหมด
   trust-certificate.cmd         ให้เครื่องเชื่อถือใบรับรองนี้
   README-TH.txt                 ไฟล์นี้
 
-ใช้ได้กับ Windows 10 / 11 / Windows Server 2016 ขึ้นไป (64 บิต)
+ใช้ได้กับ Windows 8.1 / 10 / 11 และ Windows Server 2012, 2012 R2, 2016, 2019, 2022, 2025 (64 บิต)
+และ Linux 64 บิต (เครื่องกลาง: ไฟล์ .tar.gz ข้อ 1ก / เครื่อง client: syslog-forward.sh ข้อ 3)
 
 
 0) ลายเซ็นดิจิทัล (อ่านก่อน)
@@ -59,7 +86,7 @@
 
 1) ติดตั้งเครื่อง Syslog Server (เครื่องกลาง)
 ------------------------------------------------
-  ดับเบิลคลิก SyslogServer-1.2.0.msi แล้วกด Install (Windows จะขอสิทธิ์ผู้ดูแลระบบ)
+  ดับเบิลคลิก SyslogServer-1.4.0.msi แล้วกด Install (Windows จะขอสิทธิ์ผู้ดูแลระบบ)
   ตัวติดตั้งจะ:
     - ติดตั้งโปรแกรมที่ C:\Program Files\SyslogServer
     - สร้าง Windows service "Syslog Server" เริ่มเองทุกครั้งที่เปิดเครื่อง ไม่ต้องมีใคร login
@@ -82,13 +109,31 @@
     - Windows service: ติดตั้ง / เริ่ม / หยุด service ได้จากเมนู Manage ด้วย
 
 
+1ก) ติดตั้งเครื่อง Syslog Server ที่เป็น Linux (ใช้แทนเครื่อง Windows ได้)
+--------------------------------------------------------------------------
+  คัดลอก SyslogServer-1.4.0-linux-x86_64.tar.gz ไปที่เครื่อง Linux แล้วรัน:
+    tar xzf SyslogServer-1.4.0-linux-x86_64.tar.gz
+    cd SyslogServer-1.4.0-linux-x86_64
+    sha256sum -c syslog-server.sha256          (ตรวจว่าไฟล์ไม่ถูกแก้ไขระหว่างทาง)
+    sudo sh install-server.sh
+  จะได้ systemd service "syslog-server" เริ่มเองทุกครั้งที่เปิดเครื่อง ถ้าหยุดผิดปกติจะเริ่มใหม่ใน 5 วินาที
+  และเปิดพอร์ตใน firewalld / ufw ให้ (UDP 514, TCP 1468, UDP 162)
+    ดูสถานะ:   syslog-server --status        หรือ  systemctl status syslog-server
+    log วันนี้: tail -f /var/lib/syslog-server/Logs/SyslogCatchAll-$(date +%F).txt
+    ตั้งค่า:    แก้ไฟล์ /var/lib/syslog-server/settings.json (service อ่านค่าใหม่เองภายในไม่กี่วินาที)
+               วิธีง่าย: ตั้งค่าในโปรแกรมบนเครื่อง Windows แล้วคัดลอก settings.json มาวางแทน
+    เลิกใช้:   sudo sh install-server.sh --remove   (ไฟล์ log ยังอยู่)
+  ถ้าเครื่อง Linux มี rsyslog เปิดรับ UDP 514 อยู่แล้ว ให้ปิดส่วนนั้นก่อน (สคริปต์จะเตือน)
+  รหัสผ่านอีเมลเก็บแบบเข้ารหัสด้วยกุญแจในไฟล์ /var/lib/syslog-server/.secret-key (อ่านได้เฉพาะ root)
+
+
 2) ติดตั้งเครื่อง client Windows
 ----------------------------------
-  แบบทีละเครื่อง: ดับเบิลคลิก SyslogAgent-1.2.0.msi > Install
+  แบบทีละเครื่อง: ดับเบิลคลิก SyslogAgent-1.4.0.msi > Install
     เมื่อเสร็จ หน้าต่าง Syslog Agent จะเปิดขึ้น ใส่ IP ของเครื่องกลาง แล้วกด "บันทึกค่า"
   แบบหลายเครื่อง (ไม่ถามอะไร เหมาะกับ GPO, SCCM, Intune หรือสั่งผ่าน remote):
-    msiexec /i SyslogAgent-1.2.0.msi SERVER=192.168.3.29 /qn
-    msiexec /i SyslogAgent-1.2.0.msi SERVER=192.168.3.29 CHANNELS=Application,System,Security /qn
+    msiexec /i SyslogAgent-1.4.0.msi SERVER=192.168.3.29 /qn
+    msiexec /i SyslogAgent-1.4.0.msi SERVER=192.168.3.29 CHANNELS=Application,System,Security /qn
   agent ทำงานเป็น Windows service "Syslog Agent" ส่งตลอดเวลาที่เครื่องเปิด อ่าน log Security ได้
   ค่าตั้งอยู่ที่ C:\ProgramData\SyslogAgent\agent.json
   ถ้าเคยติดตั้งรุ่น 1.0 (install-agent.cmd) ไว้ ตัวติดตั้งจะเอาแบบเก่าออกให้ จะได้ไม่ส่งซ้ำ
@@ -103,6 +148,24 @@
     sudo sh syslog-forward.sh 192.168.3.29 udp 514 /var/log/nginx/error.log   (ส่งไฟล์ log ของโปรแกรมด้วย)
     sudo sh syslog-forward.sh --remove                  (เลิกส่ง)
   ใช้ได้กับ Ubuntu, Debian, RHEL, CentOS, Rocky, Alma, Fedora, SUSE (ติดตั้ง rsyslog ให้ถ้ายังไม่มี)
+
+
+3ก) เครื่อง Mac (macOS 10.15 ขึ้นไป, Intel และ Apple silicon)
+------------------------------------------------------------------
+  คัดลอก syslog-forward-mac.sh ไปที่เครื่อง Mac แล้วเปิดแอป Terminal รัน (ใส่รหัสผ่านเครื่อง Mac เมื่อถูกถาม):
+    sudo bash syslog-forward-mac.sh 192.168.3.29                 (UDP 514 เฉพาะเหตุการณ์สำคัญ)
+    sudo bash syslog-forward-mac.sh 192.168.3.29 tcp             (TCP 1468; เปิด TCP ที่ server ก่อน)
+    sudo bash syslog-forward-mac.sh 192.168.3.29 udp 514 --all   (ทุกเหตุการณ์ระดับ default ขึ้นไป; log เยอะ)
+    sudo bash syslog-forward-mac.sh 192.168.3.29 udp 514 --files "/var/log/install.log"
+  "เหตุการณ์สำคัญ" = error / fault ของทุกโปรแกรม, login, sudo, su, ssh, screen sharing, การขอสิทธิ์
+  ผู้ดูแล และ firewall ของ macOS  ส่งเป็น facility User (error = Error, fault = Critical)
+  สคริปต์ติดตั้งตัวเองเป็น launchd daemon (th.bugpairoj.syslog-forward) ทำงานเบื้องหลังทุกครั้งที่เปิดเครื่อง
+  ถ้าส่งไม่ได้จะเริ่มใหม่เองทุก 10 วินาที และส่งข้อความทดสอบให้ทันทีหลังติดตั้ง
+    ส่งทดสอบอีกครั้ง:   sudo bash /usr/local/libexec/syslog-forward/syslog-forward-mac.sh --test
+    ดูก่อนว่าจะส่งอะไร: bash syslog-forward-mac.sh --print
+    เลิกส่ง:           sudo bash /usr/local/libexec/syslog-forward/syslog-forward-mac.sh --remove
+  ทดสอบการแปลงข้อความและการส่ง UDP / TCP / ไฟล์กับ Syslog Server แล้ว แต่ยังไม่ได้ลองบนเครื่อง Mac จริง
+  แนะนำให้ลองกับ Mac 1 เครื่องก่อน (ดูผลด้วย --print)
 
 
 4) ตรวจว่าใช้ได้
